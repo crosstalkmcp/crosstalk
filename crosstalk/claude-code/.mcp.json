@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "crosstalk": {
+      "type": "http",
+      "url": "https://crosstalkmcp.com/mcp?client=claude-code"
+    }
+  }
+}

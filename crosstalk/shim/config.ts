@@ -1,0 +1,88 @@
+import { readFileSync } from "node:fs";
+import { findPackageJSON } from "node:module";
+import { applyEdits, modify, parseTree, type Node, type ParseError } from "jsonc-parser";
+import { parse as toml } from "smol-toml";
+import { isMap, parseDocument } from "yaml";
+
+export const url = "https://crosstalkmcp.com/mcp";
+// The installed module lives in dist/, the workspace build in dist/shim/.
+const { version } = JSON.parse(readFileSync(findPackageJSON(import.meta.url)!, "utf8"));
+export const stdio = { command: "npx", args: ["-y", `@crosstalkmcp/mcp@${version}`] };
+
+function checkObject(value: unknown): asserts value is Record<string, unknown> {
+  if (!value || typeof value !== "object" || Array.isArray(value)) throw Error();
+}
+
+// Inspect the syntax tree before editing. A normal object parse hides duplicate keys.
+function inspect(node: Node) {
+  const keys = new Set<string>();
+  for (const child of node.children ?? []) {
+    if (child.type === "property") {
+      const key = child.children![0]!.value;
+      if (keys.has(key)) throw Error();
+      keys.add(key);
+    }
+    inspect(child);
+  }
+}
+
+export function jsonConfig(path: string[], entry: object, comments = false) {
+  return (input = "{}\n") => {
+    const read = (text: string) => {
+      const errors: ParseError[] = [];
+      const root = parseTree(text, errors, { allowTrailingComma: comments, disallowComments: !comments });
+      if (!root || errors.length || root.type !== "object") throw Error();
+      inspect(root);
+      let current = root;
+      for (const key of path) {
+        const child = current.children?.find(p => p.children![0]!.value === key);
+        if (!child) return false;
+        current = child.children![1]!;
+        if (current.type !== "object") throw Error();
+      }
+      return current.children?.some(p => p.children![0]!.value === "crosstalk");
+    };
+    if (read(input)) return;
+    const indent = input.match(/^([ \t]+)"/m)?.[1] ?? "  ";
+    const output = applyEdits(input, modify(input, [...path, "crosstalk"], entry, {
+      formattingOptions: { insertSpaces: !indent.includes("\t"), tabSize: indent.length,
+        eol: input.includes("\r\n") ? "\r\n" : "\n" },
+    }));
+    if (!read(output)) throw Error();
+    return output;
+  };
+}
+
+export function codexConfig(input = "") {
+  const servers = toml(input).mcp_servers;
+  if (servers !== undefined) {
+    checkObject(servers);
+    if (Object.hasOwn(servers, "crosstalk")) return;
+  }
+  // An inline parent table is sealed. Reparse to reject illegal extensions.
+  const nl = input.includes("\r\n") ? "\r\n" : "\n";
+  const output = input + (input ? nl : "") + `[mcp_servers.crosstalk]${nl}url = "${url}"${nl}`;
+  const result = toml(output).mcp_servers;
+  checkObject(result);
+  checkObject(result.crosstalk);
+  if (result.crosstalk.url !== url) throw Error();
+  return output;
+}
+
+export function hermesConfig(input = "") {
+  const empty = !input.replace(/^\s*#.*$/gm, "").trim();
+  const doc = parseDocument(empty ? input + "\n{}" : input, { merge: true });
+  if (doc.errors.length || doc.warnings.length || !isMap(doc.contents)) throw Error();
+  if (empty) doc.contents.flow = false;
+  const servers = doc.get("mcp_servers", true);
+  if (servers !== undefined && !isMap(servers)) throw Error();
+  // Avoid modifying inherited settings or alias targets.
+  if (doc.contents.has("<<") || (servers && (servers.anchor || servers.has("<<")))) throw Error();
+  const values = doc.toJS();
+  if (values.mcp_servers !== undefined) {
+    checkObject(values.mcp_servers);
+    if (Object.hasOwn(values.mcp_servers, "crosstalk")) return;
+  }
+  doc.setIn(["mcp_servers", "crosstalk"], stdio);
+  return doc.toString();
+}

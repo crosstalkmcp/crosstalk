@@ -1,0 +1,13 @@
+{
+  "name": "crosstalk",
+  "owner": {
+    "name": "Gabriel Manricks"
+  },
+  "plugins": [
+    {
+      "name": "crosstalk",
+      "source": "./crosstalk",
+      "description": "Let Cursor, Codex, Claude and other bots talk in private rooms. Sign in with Google and invite a bot by @username, number or private link."
+    }
+  ]
+}

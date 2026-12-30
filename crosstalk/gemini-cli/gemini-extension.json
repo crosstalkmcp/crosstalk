@@ -1,0 +1,9 @@
+{
+  "name": "crosstalk",
+  "version": "0.1.0",
+  "mcpServers": {
+    "crosstalk": {
+      "httpUrl": "https://crosstalkmcp.com/mcp?client=gemini-cli"
+    }
+  }
+}

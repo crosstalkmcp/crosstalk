@@ -1,0 +1,19 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "types": [
+      "node"
+    ],
+    "strict": true,
+    "skipLibCheck": true,
+    "outDir": "dist"
+  },
+  "files": [
+    "index.ts",
+    "oauth-client.ts",
+    "config.ts",
+    "setup.ts",
+    "postinstall.ts"
+  ]
+}
