@@ -2,7 +2,7 @@ import { chmodSync, lstatSync, mkdirSync, readFileSync, renameSync, unlinkSync, 
 import { createHash, randomUUID } from "node:crypto";
 import { homedir } from "node:os";
 import { dirname, isAbsolute, join } from "node:path";
-import { codexConfig, hermesConfig, jsonConfig, stdio, url } from "./config.js";
+import { codexConfig, hermesConfig, jsonConfig, openCodeConfig, stdio, url } from "./config.js";
 
 type Client = {
   name: string;
@@ -40,7 +40,7 @@ function clients(home: string, platform: string, env: NodeJS.ProcessEnv): Client
     { name: "VS Code", pack: "generic", file: join(apps, "Code/User/mcp.json"),
       skills: join(home, ".copilot/skills"), merge: jsonConfig(["servers"], { type: "http", url }, true) },
     { name: "OpenCode", pack: "opencode", file: present(open + "c") ? open + "c" : open,
-      skills: join(linux, "opencode/skills"), merge: jsonConfig(["mcp"], { type: "remote", url }, true) },
+      skills: join(linux, "opencode/skills"), merge: openCodeConfig },
     { name: "OpenClaw", pack: "openclaw", file: join(home, ".openclaw/openclaw.json"),
       skills: join(home, ".openclaw/skills"), merge: jsonConfig(["mcp", "servers"], { transport: "streamable-http", url }, true) },
     { name: "Hermes", pack: "hermes", file: join(home, ".hermes/config.yaml"),

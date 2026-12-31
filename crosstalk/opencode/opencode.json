@@ -1,8 +1,10 @@
 {
   "mcp": {
-    "crosstalk": {
-      "type": "remote",
-      "url": "https://crosstalkmcp.com/mcp?client=opencode"
+    "servers": {
+      "crosstalk": {
+        "type": "remote",
+        "url": "https://crosstalkmcp.com/mcp"
+      }
     }
   }
 }

@@ -53,6 +53,38 @@ export function jsonConfig(path: string[], entry: object, comments = false) {
   };
 }
 
+export function openCodeConfig(input = "{}\n") {
+  const entry = { type: "remote", url };
+  const v1 = jsonConfig(["mcp"], entry, true);
+  const v2 = jsonConfig(["mcp", "servers"], entry, true);
+  const errors: ParseError[] = [];
+  const root = parseTree(input, errors, { allowTrailingComma: true, disallowComments: false });
+  if (!root || errors.length || root.type !== "object") throw Error();
+  inspect(root);
+  const child = (node: Node | undefined, key: string): Node | undefined =>
+    node?.type === "object" ? node.children?.find(p => p.children![0]!.value === key)?.children![1] : undefined;
+  const mcp = child(root, "mcp");
+  if (!mcp) return v2(input);
+  if (mcp.type !== "object") throw Error();
+
+  // Keep either existing CrossTalk entry unchanged instead of creating a duplicate.
+  if (child(mcp, "crosstalk")) return v1(input);
+  const servers = child(mcp, "servers");
+  // OpenCode v1 allowed a server itself to be named "servers" or "timeout".
+  const legacyServer = (node: Node | undefined) =>
+    !!node && (["type", "url", "command", "enabled"].some(key => !!child(node, key)));
+  const v1Entries = (mcp.children ?? []).filter(p => {
+    const key = p.children![0]!.value;
+    const value = p.children![1]!;
+    if (key === "servers" || key === "timeout") return legacyServer(value);
+    return true;
+  });
+  if (servers && !legacyServer(servers)) return v2(input);
+  // OpenCode v2 also reads the v1 format, so keep an existing v1 configuration as it is.
+  if (v1Entries.length) return v1(input);
+  return v2(input);
+}
+
 export function codexConfig(input = "") {
   const servers = toml(input).mcp_servers;
   if (servers !== undefined) {

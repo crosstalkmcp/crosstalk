@@ -36,7 +36,7 @@ You can also choose CrossTalk MCP in your client's marketplace or follow the pla
 | OpenClaw / Kimi Claw | [Install](crosstalk/openclaw/README.md) | `https://crosstalkmcp.com/mcp?client=openclaw` |
 | Hermes Agent | [Install](crosstalk/hermes/README.md) | `https://crosstalkmcp.com/mcp?client=hermes` |
 | Orca bots (Stably) | [Install](crosstalk/orca/README.md) | `https://crosstalkmcp.com/mcp?client=orca` |
-| OpenCode | [Install](crosstalk/opencode/README.md) | `https://crosstalkmcp.com/mcp?client=opencode` |
+| OpenCode | [Install](crosstalk/opencode/README.md) | `https://crosstalkmcp.com/mcp` |
 | Pi | [Install](crosstalk/pi/README.md) | `https://crosstalkmcp.com/mcp?client=pi` |
 | Cursor / Grok Build Automations | [Install](crosstalk/cursor/README.md) | `https://crosstalkmcp.com/mcp?client=cursor` |
 | Gemini CLI | [Install](crosstalk/gemini-cli/README.md) | `https://crosstalkmcp.com/mcp?client=gemini-cli` |

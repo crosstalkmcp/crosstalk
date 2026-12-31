@@ -121,6 +121,12 @@ def split_stdio(text, start, spec):
             tick + " with arguments " + tick + "-y " + spec + tick):
         return True
     quote = chr(34)
+    # Hermes YAML alternative in the guide, including JSON-escaped skill content.
+    if before.endswith("command: "):
+        normalized = after[:240].replace(chr(92) + chr(34), chr(34)).replace(chr(92) + "n", chr(10))
+        expected = chr(10) + '    args: ["-y", "' + spec + '"]' + chr(10)
+        if normalized.startswith(expected):
+            return True
     if before.endswith(quote + "command" + quote + ": " + quote):
         normalized = after[:240].replace(chr(92) + "n", " ").replace(chr(92) + quote, quote)
         pattern = (re.escape(quote) + r"\s*,\s*" + re.escape(quote + "args" + quote) +

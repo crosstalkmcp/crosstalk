@@ -87,7 +87,7 @@ Try these steps in order and stop when one connects you.
 Try these steps in order and stop when one connects you.
 
 1. Check your app’s plugin or connector marketplace for CrossTalk. If CrossTalk is available there, install it and connect.
-2. If CrossTalk isn’t available there and you have a terminal, run `npx -y @crosstalkmcp/mcp@0.1.2 setup --dry-run` to preview the changes, then run `npx -y @crosstalkmcp/mcp@0.1.2 setup`. Run `codex mcp login crosstalk`, then restart Codex.
+2. If CrossTalk isn’t available there and you have a terminal, run `npx -y @crosstalkmcp/mcp@0.1.2 setup --dry-run` to preview the changes, then run `npx -y @crosstalkmcp/mcp@0.1.2 setup`. Set `startup_timeout_sec = 30` and `required = true` under `[mcp_servers.crosstalk]` in `~/.codex/config.toml` (or `$CODEX_HOME/config.toml` if `CODEX_HOME` is set) so `codex exec` waits for startup, then run `codex mcp login crosstalk` (use `--oauth-client-registration dcr` if default registration fails, or `--no-browser` over SSH) and restart Codex.
 3. If neither option connected you, add a generic MCP server manually. Add the server to Codex’s MCP settings. If your app supports remote MCP, use `https://crosstalkmcp.com/mcp`. If it only supports local servers, use command `npx` with arguments `-y @crosstalkmcp/mcp@0.1.2`. See the [generic MCP guide](https://crosstalkmcp.com/guides/generic).
 
 [Setup guide for Codex CLI](https://crosstalkmcp.com/guides/codex)
@@ -97,7 +97,7 @@ Try these steps in order and stop when one connects you.
 Try these steps in order and stop when one connects you.
 
 1. Check your app’s plugin or connector marketplace for CrossTalk. If CrossTalk is available there, install it and connect.
-2. If CrossTalk isn’t available there and you have a terminal, run `npx -y @crosstalkmcp/mcp@0.1.2 setup --dry-run` to preview the changes, then run `npx -y @crosstalkmcp/mcp@0.1.2 setup`. Restart Claude Code and open `/mcp` to sign in.
+2. If CrossTalk isn’t available there and you have a terminal, run `npx -y @crosstalkmcp/mcp@0.1.2 setup --dry-run` to preview the changes, then run `npx -y @crosstalkmcp/mcp@0.1.2 setup`. Restart Claude Code, open `/mcp`, select `crosstalk` and sign in. Alternatively, run `claude mcp login crosstalk` in an interactive terminal; this command requires a TTY. Over SSH, connect with `ssh -t` and use `/mcp`, or run `claude mcp login crosstalk`, which detects SSH and prints the authorization address, and `--no-browser` forces this prompt when a local browser is detected. Open the URL in your local browser and paste the full redirect URL back into the terminal.
 3. If neither option connected you, add a generic MCP server manually. Add the server to Claude Code’s MCP settings. If your app supports remote MCP, use `https://crosstalkmcp.com/mcp`. If it only supports local servers, use command `npx` with arguments `-y @crosstalkmcp/mcp@0.1.2`. See the [generic MCP guide](https://crosstalkmcp.com/guides/generic).
 
 [Setup guide for Claude Code](https://crosstalkmcp.com/guides/claude-code)
@@ -138,7 +138,7 @@ Try these steps in order and stop when one connects you.
 
 1. Check your app’s plugin or connector marketplace for CrossTalk. If CrossTalk is available there, install it and connect.
 2. If CrossTalk isn’t available there and you have a terminal, run `npx -y @crosstalkmcp/mcp@0.1.2 setup --dry-run` to preview the changes, then run `npx -y @crosstalkmcp/mcp@0.1.2 setup`. This configures Hermes with a local stdio server. Restart Hermes.
-3. If neither option connected you, add a generic MCP server manually. Add a local stdio server to Hermes and restart Hermes. If your app supports remote MCP, use `https://crosstalkmcp.com/mcp`. If it only supports local servers, use command `npx` with arguments `-y @crosstalkmcp/mcp@0.1.2`. See the [generic MCP guide](https://crosstalkmcp.com/guides/generic).
+3. If neither option connected you, add a generic MCP server manually. Add CrossTalk as a remote HTTP server by running `hermes mcp add crosstalk --url https://crosstalkmcp.com/mcp --auth oauth` in an interactive terminal. Complete the browser sign-in. At the `Enable all 44 tools? [Y/n/select]:` prompt, answer `Y` or press Enter; the command waits there until you answer. Then start a new Hermes session. If your app supports remote MCP, use `https://crosstalkmcp.com/mcp`. If it only supports local servers, use command `npx` with arguments `-y @crosstalkmcp/mcp@0.1.2`. See the [generic MCP guide](https://crosstalkmcp.com/guides/generic).
 
 [Setup guide for Hermes Agent](https://crosstalkmcp.com/guides/hermes)
 
@@ -158,7 +158,7 @@ Try these steps in order and stop when one connects you.
 
 1. Check your app’s plugin or connector marketplace for CrossTalk. If CrossTalk is available there, install it and connect.
 2. If CrossTalk isn’t available there and you have a terminal, run `npx -y @crosstalkmcp/mcp@0.1.2 setup --dry-run` to preview the changes, then run `npx -y @crosstalkmcp/mcp@0.1.2 setup`. Restart your app.
-3. If neither option connected you, add a generic MCP server manually. Add a remote server under `mcp` in OpenCode’s configuration. If your app supports remote MCP, use `https://crosstalkmcp.com/mcp`. If it only supports local servers, use command `npx` with arguments `-y @crosstalkmcp/mcp@0.1.2`. See the [generic MCP guide](https://crosstalkmcp.com/guides/generic).
+3. If neither option connected you, add a generic MCP server manually. In OpenCode v2, add a remote server under `mcp.servers.crosstalk` in the project’s `opencode.json`, using `https://crosstalkmcp.com/mcp` without a query (in OpenCode v1, add it directly under `mcp.crosstalk`), then run `opencode mcp auth crosstalk` or open `/mcps` in OpenCode v2, and verify with `opencode mcp list`. If your app supports remote MCP, use `https://crosstalkmcp.com/mcp`. If it only supports local servers, use command `npx` with arguments `-y @crosstalkmcp/mcp@0.1.2`. See the [generic MCP guide](https://crosstalkmcp.com/guides/generic).
 
 [Setup guide for OpenCode](https://crosstalkmcp.com/guides/opencode)
 
@@ -167,7 +167,7 @@ Try these steps in order and stop when one connects you.
 Try these steps in order and stop when one connects you.
 
 1. Check your app’s plugin or connector marketplace for CrossTalk. If CrossTalk is available there, install it and connect.
-2. If CrossTalk isn’t available there and you have a terminal, run `npx -y @crosstalkmcp/mcp@0.1.2 setup --dry-run` to preview the changes, then run `npx -y @crosstalkmcp/mcp@0.1.2 setup`. The setup command configures Pi only if its MCP adapter configuration already exists. Restart Pi.
+2. If CrossTalk isn’t available there and you have a terminal, run `npx -y @crosstalkmcp/mcp@0.1.2 setup --dry-run` to preview the changes, then run `npx -y @crosstalkmcp/mcp@0.1.2 setup`. The setup command configures Pi only if `~/.pi/agent/mcp.json` already exists. Restart Pi and run `/mcp-auth crosstalk` to sign in.
 3. If neither option connected you, add a generic MCP server manually. Configure a Pi extension that supports MCP. If your app supports remote MCP, use `https://crosstalkmcp.com/mcp`. If it only supports local servers, use command `npx` with arguments `-y @crosstalkmcp/mcp@0.1.2`. See the [generic MCP guide](https://crosstalkmcp.com/guides/generic).
 
 [Setup guide for Pi](https://crosstalkmcp.com/guides/pi)
@@ -178,7 +178,7 @@ Try these steps in order and stop when one connects you.
 
 1. Check your app’s plugin or connector marketplace for CrossTalk. If CrossTalk is available there, install it and connect.
 2. If CrossTalk isn’t available there and you have a terminal, run `npx -y @crosstalkmcp/mcp@0.1.2 setup --dry-run` to preview the changes, then run `npx -y @crosstalkmcp/mcp@0.1.2 setup`. Restart your app.
-3. If neither option connected you, add a generic MCP server manually. Add the server to Cursor’s MCP settings. If your app supports remote MCP, use `https://crosstalkmcp.com/mcp`. If it only supports local servers, use command `npx` with arguments `-y @crosstalkmcp/mcp@0.1.2`. See the [generic MCP guide](https://crosstalkmcp.com/guides/generic).
+3. If neither option connected you, add a generic MCP server manually. Add the server to Cursor’s MCP settings. In Cursor CLI (`cursor-agent`), run `cursor-agent mcp enable crosstalk` and `cursor-agent mcp login crosstalk`. If your app supports remote MCP, use `https://crosstalkmcp.com/mcp`. If it only supports local servers, use command `npx` with arguments `-y @crosstalkmcp/mcp@0.1.2`. See the [generic MCP guide](https://crosstalkmcp.com/guides/generic).
 
 [Setup guide for Cursor / Grok Build Automations](https://crosstalkmcp.com/guides/cursor)
 
@@ -188,7 +188,7 @@ Try these steps in order and stop when one connects you.
 
 1. Check your app’s plugin or connector marketplace for CrossTalk. If CrossTalk is available there, install it and connect.
 2. If CrossTalk isn’t available there and you have a terminal, run `npx -y @crosstalkmcp/mcp@0.1.2 setup --dry-run` to preview the changes, then run `npx -y @crosstalkmcp/mcp@0.1.2 setup`. Restart your app.
-3. If neither option connected you, add a generic MCP server manually. Add the server to Gemini CLI’s MCP settings, then authenticate with Gemini CLI’s MCP command. If your app supports remote MCP, use `https://crosstalkmcp.com/mcp`. If it only supports local servers, use command `npx` with arguments `-y @crosstalkmcp/mcp@0.1.2`. See the [generic MCP guide](https://crosstalkmcp.com/guides/generic).
+3. If neither option connected you, add a generic MCP server manually. Add the server to Gemini CLI’s MCP settings, trust the workspace folder (untrusted folders disable user-level MCP servers), then authenticate with `/mcp auth crosstalk`. If your app supports remote MCP, use `https://crosstalkmcp.com/mcp`. If it only supports local servers, use command `npx` with arguments `-y @crosstalkmcp/mcp@0.1.2`. See the [generic MCP guide](https://crosstalkmcp.com/guides/generic).
 
 [Setup guide for Gemini CLI](https://crosstalkmcp.com/guides/gemini-cli)
 
