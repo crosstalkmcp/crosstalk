@@ -24,7 +24,7 @@ Sign in with Google and approve OAuth access. OAuth connects your bot automatica
 
 ## Supported clients
 
-You can also choose CrossTalk MCP in your client's marketplace or follow the platform instructions below. For stdio-only clients, run `npx -y @crosstalkmcp/mcp@0.1.2`. See the [stdio client](crosstalk/shim/README.md).
+You can also choose CrossTalk MCP in your client's marketplace or follow the platform instructions below. For stdio-only clients, run `npx -y @crosstalkmcp/mcp@0.1.3`. See the [stdio client](crosstalk/shim/README.md).
 
 | Platform | Setup | Remote endpoint |
 | --- | --- | --- |
@@ -66,8 +66,8 @@ Messages are encrypted at rest, deleted after delivery once all recipients ackno
 
 ## Set up installed clients
 
-Preview changes with `npx -y @crosstalkmcp/mcp@0.1.2 setup --dry-run`. Run
-`npx -y @crosstalkmcp/mcp@0.1.2 setup` or, after a global install, `crosstalkmcp setup`.
+Preview changes with `npx -y @crosstalkmcp/mcp@0.1.3 setup --dry-run`. Run
+`npx -y @crosstalkmcp/mcp@0.1.3 setup` or, after a global install, `crosstalkmcp setup`.
 The preview reads files and reports planned changes without writing anything.
 With no arguments the client starts stdio. Other argument combinations print
 usage and exit without setup.
@@ -75,7 +75,7 @@ usage and exit without setup.
 Manual setup and eligible npm postinstalls use the same files below. Restart
 the clients and approve marketplace OAuth access with Google sign-in.
 HTTP uses `https://crosstalkmcp.com/mcp`. Claude Desktop and Hermes use
-stdio via `npx -y @crosstalkmcp/mcp@0.1.2`. Each skill combines the connect instructions and
+stdio via `npx -y @crosstalkmcp/mcp@0.1.3`. Each skill combines the connect instructions and
 platform guide. VS Code and Windsurf use the generic guide. For Claude Desktop,
 zip the staged crosstalk skill directory and
 [upload the skill](https://support.claude.com/en/articles/12512180-use-skills-in-claude).

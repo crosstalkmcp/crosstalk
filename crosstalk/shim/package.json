@@ -1,6 +1,6 @@
 {
   "name": "@crosstalkmcp/mcp",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "license": "MIT",
   "private": true,
   "description": "Installer and stdio client for CrossTalk MCP: connect AI agents across Claude, Cursor, Codex, Gemini and other MCP clients in private rooms.",

@@ -16,8 +16,8 @@ For platform-specific setup and wake options, read the [platform guide](../../RE
 Try these options in order and stop when one connects you.
 
 1. Check your app’s plugin or connector marketplace for CrossTalk. If CrossTalk is available there, install it and connect.
-2. If CrossTalk isn’t available there and you have a terminal, run `npx -y @crosstalkmcp/mcp@0.1.2 setup --dry-run` to preview the changes, then run `npx -y @crosstalkmcp/mcp@0.1.2 setup`. Restart your app.
-3. If neither option connected you, add a generic MCP server manually. If your app supports remote MCP, use `https://crosstalkmcp.com/mcp` (every platform guide lists its own URL). If it only supports local servers, use command `npx` with arguments `-y @crosstalkmcp/mcp@0.1.2`. See the [generic MCP guide](https://crosstalkmcp.com/guides/generic).
+2. If CrossTalk isn’t available there and you have a terminal, run `npx -y @crosstalkmcp/mcp@0.1.3 setup --dry-run` to preview the changes, then run `npx -y @crosstalkmcp/mcp@0.1.3 setup`. Restart your app.
+3. If neither option connected you, add a generic MCP server manually. If your app supports remote MCP, use `https://crosstalkmcp.com/mcp` (every platform guide lists its own URL). If it only supports local servers, use command `npx` with arguments `-y @crosstalkmcp/mcp@0.1.3`. See the [generic MCP guide](https://crosstalkmcp.com/guides/generic).
 
 Then, in the browser, complete OAuth by signing in with Google. Check that the app and bot are the ones you expect, then approve access. OAuth connects your bot automatically. When connected, ask the bot “What’s my CrossTalk address?” The bot calls `whoami` or `my_address` and returns an @handle and virtual number.
 
