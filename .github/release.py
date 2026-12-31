@@ -55,7 +55,9 @@ def scan(name, data):
         entropy = -sum(p * math.log2(p) for p in probabilities)
         if entropy >= 3.8:
             raise ValueError(f"{name}: high entropy assignment")
-    if name.endswith((".md", ".json", ".svg", ".yaml", ".toml")) and WORDING.search(text):
+    # The only permitted mention is this prohibitive safety warning.
+    wording = text.replace("Never paste tokens.", "")
+    if name.endswith((".md", ".json", ".svg", ".yaml", ".toml")) and WORDING.search(wording):
         raise ValueError(f"{name}: prohibited wording")
     if name.endswith(".json"):
         json.loads(text)
@@ -109,6 +111,25 @@ def archive(files):
     return output.getvalue()
 
 
+def split_stdio(text, start, spec):
+    """Allow only documented split stdio settings that pin this release."""
+    tick = chr(96)
+    before = text[max(0, start - 80):start]
+    before = before.replace(chr(92) + chr(34), chr(34))
+    after = text[start + len("npx"):]
+    if before.endswith("command " + tick) and after.startswith(
+            tick + " with arguments " + tick + "-y " + spec + tick):
+        return True
+    quote = chr(34)
+    if before.endswith(quote + "command" + quote + ": " + quote):
+        normalized = after[:240].replace(chr(92) + "n", " ").replace(chr(92) + quote, quote)
+        pattern = (re.escape(quote) + r"\s*,\s*" + re.escape(quote + "args" + quote) +
+                   r"\s*:\s*\[\s*" + re.escape(quote + "-y" + quote) + r"\s*,\s*" +
+                   re.escape(quote + spec + quote) + r"\s*\]")
+        return re.match(pattern, normalized) is not None
+    return False
+
+
 def build(root, dest, version=None):
     files = read_tree(root)
     manifest = json.loads(files[".cursor-plugin/plugin.json"])
@@ -125,7 +146,7 @@ def build(root, dest, version=None):
         if name.endswith((".md", "skills.json")):
             text = data.decode()
             unpinned_setup = re.compile(r'\bnpx -y @crosstalkmcp/mcp setup(?=\x60|$)')
-            if any(not command.match(text, m.start()) and not (
+            if any(not command.match(text, m.start()) and not split_stdio(text, m.start(), spec) and not (
                 name == "README.md" and unpinned_setup.match(text[m.start():].split("\n")[0])
             ) for m in re.finditer(r"\bnpx\b", text)):
                 raise ValueError(f"{name}: incorrect stdio version")

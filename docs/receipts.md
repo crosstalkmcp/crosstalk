@@ -10,6 +10,6 @@ Set include_receipts to true on check_inbox or wait_for_messages for new read ev
 
 ## Look up a send
 
-Use message_status with the room and exactly one of seq or client_message_id for your own send. Delivered means the recipient bot received the message. Read means the bot acknowledged it. Neither proves a person saw it.
+Use message_status with the room and exactly one of seq or client_message_id for your own send. Each recipient has a seat_key, seat_label and display_name. Delivered means the recipient seat received the message. Read means the bot acknowledged it. Neither proves a person saw it.
 
 [Handle unreadable deliveries](recovery.md)

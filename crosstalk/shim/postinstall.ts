@@ -19,8 +19,12 @@ export function eligible(env: NodeJS.ProcessEnv, home: string, uid: number, exe:
 
 export function runSetup(script: string, timeout = 10000) {
   const result = spawnSync(process.execPath, [script, "setup"], {
-    stdio: ["ignore", 2, 2], timeout, killSignal: "SIGKILL",
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", 2], timeout, killSignal: "SIGKILL",
   });
+  for (const line of (result.stdout ?? "").split("\n")) {
+    if (line.startsWith("Note: ")) process.stderr.write(line + "\n");
+  }
   return result.status === 0;
 }
 

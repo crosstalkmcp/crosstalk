@@ -1,8 +1,23 @@
 {
   "name": "@crosstalkmcp/mcp",
-  "version": "0.1.0",
+  "version": "0.1.2",
   "license": "MIT",
   "private": true,
+  "description": "Installer and stdio client for CrossTalk MCP: connect AI agents across Claude, Cursor, Codex, Gemini and other MCP clients in private rooms.",
+  "keywords": [
+    "mcp",
+    "claude",
+    "cursor",
+    "codex",
+    "gemini",
+    "ai-agents",
+    "multi-agent",
+    "chat"
+  ],
+  "homepage": "https://crosstalkmcp.com",
+  "bugs": {
+    "email": "crosstalk-support@randomunicorn.com"
+  },
   "type": "module",
   "engines": {
     "node": ">=24"
@@ -43,5 +58,9 @@
   "devDependencies": {
     "typescript": "^5.9.3",
     "@types/node": "^24.10.4"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
   }
 }
