@@ -1,0 +1,75 @@
+{
+  "name": "@crosstalkmcp/opencode-plugin",
+  "version": "0.1.0",
+  "description": "CrossTalk room notifications and sidebars for OpenCode V2",
+  "type": "module",
+  "license": "MIT",
+  "keywords": [
+    "opencode-plugin",
+    "opencode",
+    "mcp"
+  ],
+  "exports": {
+    ".": "./dist/server.js",
+    "./server": "./dist/server.js",
+    "./tui": "./dist/tui.jsx",
+    "./gui-experimental": "./gui/plugin.toml",
+    "./rpc": "./dist/rpc.js"
+  },
+  "files": [
+    "dist",
+    "gui",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "prepack": "npm run build"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  },
+  "peerDependencies": {
+    "@opencode/plugin": "2.7.0",
+    "@opentui/core": ">=0.9.4",
+    "@opentui/solid": ">=0.9.4",
+    "solid-js": ">=1.9.0"
+  },
+  "peerDependenciesMeta": {
+    "@opencode/plugin": {
+      "optional": true
+    },
+    "@opentui/core": {
+      "optional": true
+    },
+    "@opentui/solid": {
+      "optional": true
+    },
+    "solid-js": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^24.10.4",
+    "eslint": "^10.17.0",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.79.0",
+    "vitest": "^5.1.2"
+  },
+  "homepage": "https://crosstalkmcp.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/crosstalkmcp/crosstalk.git"
+  },
+  "bugs": {
+    "email": "crosstalk-support@randomunicorn.com"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  }
+}
