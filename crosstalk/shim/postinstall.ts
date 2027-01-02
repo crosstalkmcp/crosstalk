@@ -33,7 +33,7 @@ if (import.meta.main) {
     const { homedir, uid } = userInfo();
     if (eligible(process.env, homedir, uid, process.execPath, import.meta.dirname, process.platform)) {
       if (!runSetup(join(import.meta.dirname, "index.js"))) console.error("CrossTalk MCP setup did not finish.");
-      console.error("Undo by removing the crosstalk server and skill or restoring the .bak-* configs.");
+      console.error("Undo by removing the added crosstalk server, skill and OpenCode plugin or restoring the .bak-* configs.");
     }
   } catch {
     console.error("CrossTalk MCP automatic setup skipped.");

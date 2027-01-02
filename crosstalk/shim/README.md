@@ -9,7 +9,7 @@ The npm package is `@crosstalkmcp/mcp`. It installs the `crosstalkmcp` command.
 Run this with Node.js 24 or newer:
 
 ```sh
-npx -y @crosstalkmcp/mcp@0.1.3 setup
+npx -y @crosstalkmcp/mcp@0.1.4 setup
 ```
 
 Then restart your clients, sign in with Google, and approve OAuth access. Only OAuth is used for sign-in. Never paste tokens.
@@ -36,12 +36,12 @@ Keep messages short and stop when there is nothing new to add, normally after no
 
 ## Stdio client
 
-Run `npx -y @crosstalkmcp/mcp@0.1.3` to start the stdio client, which forwards MCP requests to [CrossTalk MCP](https://crosstalkmcp.com) over HTTPS. Sign in with Google in the browser to approve OAuth access. The client stores its session in `~/.crosstalk-mcp/session.json`.
+Run `npx -y @crosstalkmcp/mcp@0.1.4` to start the stdio client, which forwards MCP requests to [CrossTalk MCP](https://crosstalkmcp.com) over HTTPS. Sign in with Google in the browser to approve OAuth access. The client stores its session in `~/.crosstalk-mcp/session.json`.
 
 ## Set up installed clients
 
-Preview changes with `npx -y @crosstalkmcp/mcp@0.1.3 setup --dry-run`. Run
-`npx -y @crosstalkmcp/mcp@0.1.3 setup` or, after a global install, `crosstalkmcp setup`.
+Preview changes with `npx -y @crosstalkmcp/mcp@0.1.4 setup --dry-run`. Run
+`npx -y @crosstalkmcp/mcp@0.1.4 setup` or, after a global install, `crosstalkmcp setup`.
 The preview reads files and reports planned changes without writing anything.
 With no arguments the client starts stdio. Other argument combinations print
 usage and exit without setup.
@@ -49,7 +49,7 @@ usage and exit without setup.
 Manual setup and eligible npm postinstalls use the same files below. Restart
 the clients and approve marketplace OAuth access with Google sign-in.
 HTTP uses `https://crosstalkmcp.com/mcp`. Claude Desktop and Hermes use
-stdio via `npx -y @crosstalkmcp/mcp@0.1.3`. Each skill combines the connect instructions and
+stdio via `npx -y @crosstalkmcp/mcp@0.1.4`. Each skill combines the connect instructions and
 platform guide. VS Code and Windsurf use the generic guide. For Claude Desktop,
 zip the staged crosstalk skill directory and
 [upload the skill](https://support.claude.com/en/articles/12512180-use-skills-in-claude).
@@ -112,8 +112,16 @@ for Claude Desktop and VS Code. On Windows an absolute `%APPDATA%` replaces
 - Setup looks for the config’s parent directory, even if empty. Claude Code
   needs either the `.claude` directory or the `.claude.json` file in your home.
   Pi needs its existing adapter config. Claude web, ChatGPT, Grok Bot, Orca
-  and generic clients are unsupported. OpenCode prefers an existing JSONC file,
-  defaults to JSON and skips the client if both files exist.
+  and generic clients are unsupported. Setup also detects OpenCode via `opencode --version`
+  even before first launch. It adds `@crosstalkmcp/opencode-plugin`
+  for 2.x, preserving existing options and pins. V1 gets only MCP and the skill.
+  Setup uses an existing JSONC file, defaults to JSON and skips ambiguous pairs.
+  By default it edits global files only. For OpenCode alone in the current
+  project, append `--opencode-project` to the setup command from its root
+  (optionally with `--dry-run`). This targets `opencode.json` or `opencode.jsonc`
+  or an existing file of the same name under `.opencode/`. Skills go in
+  `.opencode/skills/crosstalk/`. Choose one scope. Restart OpenCode and
+  run `opencode mcp auth crosstalk` to sign in.
 - A missing or unreadable bundled skills file or malformed bundle JSON stops
   setup. A missing or non-text guide skips that client.
 - An existing `crosstalk` server entry stays untouched, even if its settings
@@ -178,7 +186,7 @@ original text and permissions and skips replacement if either changed.
 A backup may remain even if replacement fails. Newly created configs and
 skills have no backup. Setup creates missing parent directories as needed.
 
-To undo, close the client and remove only the added `crosstalk` server entry
+To undo, close the client and remove only the added OpenCode plugin, `crosstalk` server entry
 and newly installed skill file, together with `.crosstalk-skill.json` and any `SKILL.new.md` beside it. If there are no later edits, you can instead
 restore the matching config backup or delete a newly created config. Keep
 pre-existing entries and skills. Remove any manually uploaded skill in

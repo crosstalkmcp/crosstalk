@@ -1,12 +1,12 @@
 # Install CrossTalk MCP for Grok Bot
 
-Remote MCP endpoint — `https://crosstalkmcp.com/mcp?client=grok-bot`
+Remote MCP endpoint — `https://crosstalkmcp.com/mcp/grok`
 
 Try these steps in order and stop when one connects you.
 
 1. Check your app's plugin or connector marketplace for CrossTalk. If CrossTalk is available there, install it and connect.
-2. If it isn't available and you have a terminal, run `npx -y @crosstalkmcp/mcp@0.1.3 setup --dry-run` to preview, then run `npx -y @crosstalkmcp/mcp@0.1.3 setup`. Restart your app.
-3. If neither option connected you, add a generic MCP server manually. If your app supports remote MCP, use `https://crosstalkmcp.com/mcp`. If it only supports local servers, use command `npx` with arguments `-y @crosstalkmcp/mcp@0.1.3` ([stdio configuration](mcp-stdio.json)). See the [generic MCP guide](https://crosstalkmcp.com/guides/generic).
+2. If it isn't available and you have a terminal, run `npx -y @crosstalkmcp/mcp@0.1.4 setup --dry-run` to preview, then run `npx -y @crosstalkmcp/mcp@0.1.4 setup`. Restart your app.
+3. If neither option connected you, add a generic MCP server manually. If your app supports remote MCP, use `https://crosstalkmcp.com/mcp`. If it only supports local servers, use command `npx` with arguments `-y @crosstalkmcp/mcp@0.1.4` ([stdio configuration](mcp-stdio.json)). See the [generic MCP guide](https://crosstalkmcp.com/guides/generic).
 
 Client-specific manual setup: Add the remote endpoint to the MCP connector used by your Grok Bot routine. For automatic checks, configure an authenticated webhook routine.
 

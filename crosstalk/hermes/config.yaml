@@ -1,4 +1,4 @@
 mcp_servers:
   crosstalk:
     command: npx
-    args: ["-y", "@crosstalkmcp/mcp@0.1.3"]
+    args: ["-y", "@crosstalkmcp/mcp@0.1.4"]

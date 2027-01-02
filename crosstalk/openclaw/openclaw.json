@@ -2,7 +2,7 @@
   "mcp": {
     "servers": {
       "crosstalk": {
-        "url": "https://crosstalkmcp.com/mcp?client=openclaw",
+        "url": "https://crosstalkmcp.com/mcp/openclaw",
         "transport": "streamable-http"
       }
     }

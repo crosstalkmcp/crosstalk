@@ -1,20 +1,22 @@
+import { spawnSync } from "node:child_process";
 import { chmodSync, lstatSync, mkdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
 import { createHash, randomUUID } from "node:crypto";
 import { homedir } from "node:os";
 import { dirname, isAbsolute, join } from "node:path";
-import { codexConfig, hermesConfig, jsonConfig, openCodeConfig, stdio, url } from "./config.js";
+import { codexConfig, hermesConfig, jsonConfig, openCodeConfig, openCodePlugin, stdio, url } from "./config.js";
 
 type Client = {
   name: string;
   pack: string;
   file: string;
   skills: string;
-  merge: (text?: string) => string | undefined;
+  merge: (text: string | undefined, notes: string[], dry: boolean) => string | undefined;
   detected?: boolean;
   local?: boolean;
+  ambiguous?: boolean;
 };
 
-function clients(home: string, platform: string, env: NodeJS.ProcessEnv): Client[] {
+function clients(home: string, platform: string, env: NodeJS.ProcessEnv, project?: string): Client[] {
   const linux = env.XDG_CONFIG_HOME && isAbsolute(env.XDG_CONFIG_HOME)
     ? env.XDG_CONFIG_HOME : join(home, ".config");
   const apps = platform === "darwin" ? join(home, "Library/Application Support")
@@ -22,7 +24,26 @@ function clients(home: string, platform: string, env: NodeJS.ProcessEnv): Client
     : linux;
   const code = join(home, ".claude.json");
   const pi = join(home, ".pi/agent/mcp.json");
-  const open = join(linux, "opencode/opencode.json");
+  const openDir = project ?? join(linux, "opencode");
+  const candidates = (project ? [project, join(project, ".opencode")] : [openDir])
+    .flatMap(dir => [join(dir, "opencode.json"), join(dir, "opencode.jsonc")]).filter(present);
+  const check = spawnSync("opencode", ["--version"], { env, encoding: "utf8", timeout: 3000 });
+  const major = check.status === 0
+    ? Number(/^(?:opencode\s+)?v?(\d+)\.\d+\.\d+\b/i.exec(check.stdout.trim())?.[1]) : undefined;
+  const openCode: Client = {
+    name: "OpenCode", pack: "opencode", file: candidates[0] ?? join(openDir, "opencode.json"),
+    ambiguous: candidates.length > 1,
+    detected: !!project || !!major || directory(openDir),
+    skills: project ? join(project, ".opencode/skills") : join(linux, "opencode/skills"),
+    merge: (text, notes, dry) => {
+      const { output, plugin } = openCodeConfig(text, major);
+      const action = plugin === "added" ? (dry ? "would add" : "added") : plugin === "present" ? "already configured" :
+        "skipped (requires detected OpenCode 2.x)";
+      notes.push("Note: OpenCode " + openCodePlugin + " — " + action + " (" + openCode.file + ").");
+      return output;
+    },
+  };
+  if (project) return [openCode];
   const mcp = (entry: object) => jsonConfig(["mcpServers"], entry);
   return [
     { name: "Claude Code", pack: "claude-code", file: code, skills: join(home, ".claude/skills"),
@@ -39,8 +60,7 @@ function clients(home: string, platform: string, env: NodeJS.ProcessEnv): Client
       skills: join(home, ".codeium/windsurf/skills"), merge: mcp({ serverUrl: url }) },
     { name: "VS Code", pack: "generic", file: join(apps, "Code/User/mcp.json"),
       skills: join(home, ".copilot/skills"), merge: jsonConfig(["servers"], { type: "http", url }, true) },
-    { name: "OpenCode", pack: "opencode", file: present(open + "c") ? open + "c" : open,
-      skills: join(linux, "opencode/skills"), merge: openCodeConfig },
+    openCode,
     { name: "OpenClaw", pack: "openclaw", file: join(home, ".openclaw/openclaw.json"),
       skills: join(home, ".openclaw/skills"), merge: jsonConfig(["mcp", "servers"], { transport: "streamable-http", url }, true) },
     { name: "Hermes", pack: "hermes", file: join(home, ".hermes/config.yaml"),
@@ -201,7 +221,7 @@ function installSkill(client: Client, text: string, dry: boolean, notes: string[
   }
 }
 
-export function setup(dry: boolean, home = homedir(), platform: string = process.platform,
+export function setup(dry: boolean, project?: string, home = homedir(), platform: string = process.platform,
                       env = process.env, assets = new URL("../skills.json", import.meta.url)) {
   const skills = JSON.parse(readFileSync(assets, "utf8"));
   const lines: string[] = [];
@@ -210,7 +230,7 @@ export function setup(dry: boolean, home = homedir(), platform: string = process
     lines.push([name.padEnd(16), transport.padEnd(10), status.padEnd(32), skill].join(" "));
   }
   row("Client", "Transport", dry ? "Config (dry run)" : "Config", "Skill");
-  for (const client of clients(home, platform, env)) {
+  for (const client of clients(home, platform, env, project)) {
     const { name, pack, file, merge } = client;
     if (!(client.detected ?? directory(dirname(file)))) {
       row(name, "-", "skipped (not detected)");
@@ -219,13 +239,15 @@ export function setup(dry: boolean, home = homedir(), platform: string = process
     const transport = client.local ? "stdio" : "HTTP";
     try {
       if (typeof skills[pack] !== "string") throw Error();
-      if (pack === "opencode" && file.endsWith(".jsonc") && present(file.slice(0, -1))) {
-        row(name, transport, "skipped (two configs)");
+      if (client.ambiguous) {
+        row(name, transport, "skipped (two configs or more)");
         continue;
       }
       const before = read(file);
-      const output = merge(before?.text);
+      const changes: string[] = [];
+      const output = merge(before?.text, changes, dry);
       if (output !== undefined && !dry) save(file, output, before);
+      notes.push(...changes);
       const status = output === undefined ? "skipped (crosstalk exists)" : dry ? "would add" : "added";
       const skill = installSkill(client, skills[pack], dry, notes);
       row(name, transport, status, skill + (pack === "claude" ? " (manual upload)" : ""));
@@ -233,7 +255,7 @@ export function setup(dry: boolean, home = homedir(), platform: string = process
       row(name, transport, "skipped (invalid or unsafe file)");
     }
   }
-  for (const name of ["Claude web", "ChatGPT", "Grok Bot", "Orca", "Generic"]) row(name, "-", "skipped (unsupported)");
+  if (!project) for (const name of ["Claude web", "ChatGPT", "Grok Bot", "Orca", "Generic"]) row(name, "-", "skipped (unsupported)");
   if (notes.length) lines.push("", ...notes);
   return lines.join("\n");
 }

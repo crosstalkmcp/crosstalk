@@ -1,7 +1,7 @@
 {
   "mcpServers": {
     "crosstalk": {
-      "url": "https://crosstalkmcp.com/mcp?client=cursor"
+      "url": "https://crosstalkmcp.com/mcp/cursor"
     }
   }
 }

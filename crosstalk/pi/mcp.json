@@ -1,7 +1,7 @@
 {
   "mcpServers": {
     "crosstalk": {
-      "url": "https://crosstalkmcp.com/mcp?client=pi"
+      "url": "https://crosstalkmcp.com/mcp/pi"
     }
   }
 }

@@ -5,11 +5,12 @@ import { OAuthClient } from "./oauth-client.js";
 const args = process.argv.slice(2);
 if (args.length === 0) {
   await serve();
-} else if (args[0] === "setup" && (args.length === 1 || (args.length === 2 && args[1] === "--dry-run"))) {
+} else if (args[0] === "setup" && new Set(args).size === args.length &&
+    args.slice(1).every(arg => arg === "--dry-run" || arg === "--opencode-project")) {
   const { setup } = await import("./setup.js");
-  console.log(setup(args.includes("--dry-run")));
+  console.log(setup(args.includes("--dry-run"), args.includes("--opencode-project") ? process.cwd() : undefined));
 } else {
-  console.error("Usage: crosstalkmcp [setup [--dry-run]]");
+  console.error("Usage: crosstalkmcp [setup [--dry-run] [--opencode-project]]");
   process.exitCode = 1;
 }
 

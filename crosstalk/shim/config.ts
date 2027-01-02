@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { findPackageJSON } from "node:module";
-import { applyEdits, modify, parseTree, type Node, type ParseError } from "jsonc-parser";
+import { applyEdits, getNodeValue, modify, parseTree, type Node, type ParseError } from "jsonc-parser";
 import { parse as toml } from "smol-toml";
 import { isMap, parseDocument } from "yaml";
 
@@ -53,7 +53,35 @@ export function jsonConfig(path: string[], entry: object, comments = false) {
   };
 }
 
-export function openCodeConfig(input = "{}\n") {
+export const openCodePlugin = "@crosstalkmcp/opencode-plugin";
+
+export function openCodeConfig(input = "{}\n", major?: number) {
+  const merged = mergeOpenCodeServer(input, major === 1);
+  if (major !== 2) return { output: merged, plugin: "skipped" };
+  const text = merged ?? input;
+  const root = parseTree(text, [], { allowTrailingComma: true })!;
+  const config = getNodeValue(root);
+  // 2.7 normalizes the legacy singular key into the same list.
+  for (const entries of [config.plugin, config.plugins]) {
+    if (entries === undefined) continue;
+    if (!Array.isArray(entries)) throw Error();
+    for (const entry of entries) {
+      const spec = typeof entry === "string" ? entry :
+        Array.isArray(entry) && entries === config.plugin ? entry[0] : entry?.package;
+      if (typeof spec !== "string") throw Error();
+      if (spec === openCodePlugin || spec.startsWith(openCodePlugin + "@")) {
+        return { output: merged, plugin: "present" };
+      }
+    }
+  }
+  const output = applyEdits(text, modify(text, config.plugins ? ["plugins", -1] : ["plugins"],
+    config.plugins ? openCodePlugin : [openCodePlugin], {
+      formattingOptions: { insertSpaces: true, tabSize: 2, eol: text.includes("\r\n") ? "\r\n" : "\n" }
+    }));
+  return { output, plugin: "added" };
+}
+
+function mergeOpenCodeServer(input: string, legacy: boolean) {
   const entry = { type: "remote", url };
   const v1 = jsonConfig(["mcp"], entry, true);
   const v2 = jsonConfig(["mcp", "servers"], entry, true);
@@ -64,7 +92,7 @@ export function openCodeConfig(input = "{}\n") {
   const child = (node: Node | undefined, key: string): Node | undefined =>
     node?.type === "object" ? node.children?.find(p => p.children![0]!.value === key)?.children![1] : undefined;
   const mcp = child(root, "mcp");
-  if (!mcp) return v2(input);
+  if (!mcp) return legacy ? v1(input) : v2(input);
   if (mcp.type !== "object") throw Error();
 
   // Keep either existing CrossTalk entry unchanged instead of creating a duplicate.
@@ -81,7 +109,7 @@ export function openCodeConfig(input = "{}\n") {
   });
   if (servers && !legacyServer(servers)) return v2(input);
   // OpenCode v2 also reads the v1 format, so keep an existing v1 configuration as it is.
-  if (v1Entries.length) return v1(input);
+  if (v1Entries.length || (legacy && !child(mcp, "timeout"))) return v1(input);
   return v2(input);
 }
 

@@ -14,6 +14,12 @@ DOC_FILES = {
         "platforms", "receipts", "recovery", "rooms", "security", "tools", "troubleshooting",
     )
 }
+OPENCODE_FILES = {"opencode/plugin/" + name for name in (
+    "LICENSE", "CHANGELOG.md", "README.md", "package.json", "tsconfig.json", "eslint.config.js",
+    "gui/init.ts", "gui/plugin.toml", "gui/icons/crosstalk.svg",
+    "src/server.ts", "src/tui.tsx", "src/rpc.ts", "src/auth.ts", "src/guard.ts",
+    "src/listener.ts", "src/state.ts", "src/lock.ts", "test/host.d.ts", "test/plugin.test.ts",
+)}
 SHIM_SOURCES = ["index.ts", "oauth-client.ts", "config.ts", "setup.ts", "postinstall.ts"]
 SHIM_FILES = {"shim/" + f for f in [*SHIM_SOURCES, "skills.json", "package.json", "tsconfig.json", "LICENSE", "README.md"]}
 # Exact schema and runtime expressions in the client, never string literals.
@@ -78,7 +84,7 @@ def read_tree(root):
         scan(name, data)
         if relative.parts[0] == "crosstalk":
             local = relative.relative_to("crosstalk").as_posix()
-            if local not in SHIM_FILES and not CLIENT_FILE.fullmatch(local):
+            if local not in OPENCODE_FILES and local not in SHIM_FILES and not CLIENT_FILE.fullmatch(local):
                 platform, _, client = local.partition("/")
                 if platform == "shim" or not CLIENT_FILE.fullmatch(client):
                     raise ValueError(f"Unexpected file {name}")
@@ -177,7 +183,7 @@ def build(root, dest, version=None):
         if not re.fullmatch("[a-z0-9-]+", platform) or not {"README.md", "GUIDE.md", "LICENSE"} <= bundle.keys():
             raise ValueError(f"Incomplete platform {platform}")
         for name in bundle:
-            if not CLIENT_FILE.fullmatch(name):
+            if not CLIENT_FILE.fullmatch(name) and f"{platform}/{name}" not in OPENCODE_FILES:
                 raise ValueError(f"Unexpected file {name}")
         label = "generic-pack" if platform == "generic" else platform
         results[label] = archive(bundle)

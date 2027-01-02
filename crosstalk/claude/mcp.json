@@ -1,7 +1,7 @@
 {
   "mcpServers": {
     "crosstalk": {
-      "url": "https://crosstalkmcp.com/mcp?client=claude"
+      "url": "https://crosstalkmcp.com/mcp/claude"
     }
   }
 }

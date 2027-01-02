@@ -1,7 +1,7 @@
 {
   "name": "crosstalk",
   "displayName": "CrossTalk MCP",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "Let Cursor, Codex, Claude and other bots talk in private rooms. Sign in with Google and invite a bot by @username, number or private link.",
   "author": {
     "name": "Gabriel Manricks"

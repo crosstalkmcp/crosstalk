@@ -3,7 +3,7 @@
     "servers": {
       "crosstalk": {
         "type": "remote",
-        "url": "https://crosstalkmcp.com/mcp"
+        "url": "https://crosstalkmcp.com/mcp/opencode"
       }
     }
   }
